@@ -37,11 +37,14 @@ while opcao != 0:
             selecionado = int(input("Qual item deseja alterar: "))
             item = Produto.consultar(selecionado)
 
-            quantidade = int(input("Digite a nova quantidade do produto: "))
-            valor = float(input("Digite o novo valor? "))
+            if item is None:
+                print("Item não encontrado.")
+            else:
+                quantidade = int(input("Digite a nova quantidade do produto: "))
+                valor = float(input("Digite o novo valor? "))
 
-            produto = Produto(item['codigo'], item['nome'], quantidade, valor)
-            produto.alterar(selecionado)
+                produto = Produto(item['codigo'], item['nome'], quantidade, valor)
+                produto.alterar(selecionado)
 
         case 4:
             Produto.listarTodos()
