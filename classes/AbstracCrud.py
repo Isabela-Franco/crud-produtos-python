@@ -11,9 +11,6 @@ class AbstracCrud(ABC):
         lista = self.consultar()
         lista.append(self.detalhar())
         self.__gravarArquivo(lista)
-
-        with open(self.arquivo, 'w') as file:
-            json.dump(lista, file, indent=4)
        
 
     def alterar(self, item):
@@ -26,9 +23,7 @@ class AbstracCrud(ABC):
     def __gravarArquivo(cls, lista):
         with open(cls.arquivo, 'w') as file:
             json.dump(lista, file, indent=4)
-
         print('Operação realizada com sucesso!')
-
     
     @classmethod
     def excluir(cls, codigo):
@@ -48,7 +43,6 @@ class AbstracCrud(ABC):
 
         print("Produto excluído com sucesso!")
 
-       
 
     @classmethod
     def listarTodos(cls):
