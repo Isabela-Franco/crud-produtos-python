@@ -4,5 +4,17 @@
         "nome": "Celular",
         "quantidade": 300,
         "valor": 2000.0
+    },
+    {
+        "codigo": "002",
+        "nome": "Computador",
+        "quantidade": 500,
+        "valor": 2000.0
+    },
+    {
+        "codigo": "003",
+        "nome": "Televis\u00e3o",
+        "quantidade": 200,
+        "valor": 5000.0
     }
 ]

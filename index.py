@@ -45,7 +45,7 @@ while opcao != 0:
 
         case 4:
             Produto.listarTodos()
-            selecionado = int(input("Qual item deseja excluir: "))
+            selecionado = input("Digite o código do produto que deseja excluir: ")
 
             Produto.excluir(selecionado)
 

@@ -22,23 +22,32 @@ class AbstracCrud(ABC):
         lista[item] = self.detalhar()
         self.__gravarArquivo(lista)
 
-    def __gravarArquivo(self, lista):
-        with open(self.arquivo, 'w') as file:
-            json.dump(lista, file, indent=4)
-        
-        print('Operação realizada com sucesso!')
-
     @classmethod
-    def excluir(cls, item):
-
-        lista = cls.consultar()
-        del lista[item]
-        cls.__gravarArquivo(lista)
-
+    def __gravarArquivo(cls, lista):
         with open(cls.arquivo, 'w') as file:
             json.dump(lista, file, indent=4)
 
         print('Operação realizada com sucesso!')
+
+    
+    @classmethod
+    def excluir(cls, codigo):
+
+        lista = cls.consultar()
+
+        nova_lista = [
+            produto for produto in lista
+            if produto['codigo'] != codigo
+        ]
+
+        if len(lista) == len(nova_lista):
+            print("Produto não encontrado!")
+            return
+
+        cls.__gravarArquivo(nova_lista)
+
+        print("Produto excluído com sucesso!")
+
        
 
     @classmethod
@@ -49,13 +58,17 @@ class AbstracCrud(ABC):
         for i, p  in enumerate(lista):
             print(f"{i} - {p}")
         
+    
     @classmethod
     def consultar(cls, item=None):
         try:
             with open(cls.arquivo) as file:
-                lista =  json.load(file)
+                lista = json.load(file)
 
-            return lista if isinstance(item, int) else lista
+            if isinstance(item, int):
+                return lista[item] if 0 <= item < len(lista) else None
+
+            return lista
 
         except Exception:
             return []
