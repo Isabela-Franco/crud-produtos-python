@@ -39,11 +39,12 @@ class AbstracCrud(ABC):
 
         if len(lista) == len(nova_lista):
             print("Produto não encontrado!")
-            return
+            return False
 
         cls.__gravarArquivo(nova_lista)
 
         print("Produto excluído com sucesso!")
+        return True
 
 
     @classmethod
