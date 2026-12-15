@@ -12,12 +12,14 @@ class AbstracCrud(ABC):
         lista.append(self.detalhar())
         self.__gravarArquivo(lista)
        
-
-    def alterar(self, item):
-
+    def alterar(self, codigo):
         lista = self.consultar()
-        lista[item] = self.detalhar()
-        self.__gravarArquivo(lista)
+
+        for i, produto in enumerate(lista):
+            if produto['codigo'] == codigo:
+                lista[i] = self.detalhar()
+                self.__gravarArquivo(lista)
+                return
 
     @classmethod
     def __gravarArquivo(cls, lista):
