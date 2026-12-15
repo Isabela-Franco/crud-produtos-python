@@ -1,11 +1,11 @@
-# CRUD de Produtos em Python
+# Gerenciador de Produtos API
 
 Sistema para gerenciar produtos, com persistência em JSON. Cada produto tem código, nome, quantidade e valor. O projeto usa uma classe base abstrata (`AbstracCrud`) com as operações de CRUD, herdada pela classe `Produto`.
 
 O projeto pode ser usado de duas formas:
 
 - **Console:** menu no terminal, com listar, inserir, alterar e excluir produtos.
-- **API REST com FastAPI:** rotas para consultar e cadastrar produtos usando JSON.
+- **API REST com FastAPI:** rotas completas de CRUD (consultar, cadastrar, alterar e excluir produtos) usando JSON.
 
 ## Funcionalidades
 
@@ -24,6 +24,10 @@ O projeto pode ser usado de duas formas:
 | `GET` | `/` | Retorna a mensagem `"Minha primeira API REST!"` |
 | `GET` | `/produtos` | Lista os produtos cadastrados |
 | `POST` | `/produtos` | Cadastra um novo produto a partir de um JSON |
+| `PUT` | `/produtos/{codigo}` | Altera nome, quantidade e valor do produto com esse código |
+| `DELETE` | `/produtos/{codigo}` | Exclui o produto com esse código |
+
+Se o código informado no `PUT` ou no `DELETE` não existir, a API responde `"Produto não encontrado."`.
 
 ## Tecnologias
 
@@ -72,7 +76,7 @@ Depois, acesse a documentação interativa da API no navegador:
 http://127.0.0.1:8000/docs
 ```
 
-Nessa página, é possível testar as rotas `GET /produtos` e `POST /produtos` sem precisar de outro programa.
+Nessa página, é possível testar todas as rotas sem precisar de outro programa.
 
 ### Exemplo de JSON para cadastrar um produto
 
@@ -92,6 +96,37 @@ Resposta esperada:
 ```json
 {
   "mensagem": "Produto cadastrado com sucesso!"
+}
+```
+
+### Exemplo para alterar um produto
+
+Envie um `PUT` para `/produtos/002` com o JSON abaixo no corpo da requisição:
+
+```json
+{
+  "codigo": "002",
+  "nome": "Teclado mecânico",
+  "quantidade": 10,
+  "valor": 249.9
+}
+```
+
+Resposta esperada:
+
+```json
+{
+  "mensagem": "Produto alterado com sucesso!"
+}
+```
+
+### Exemplo para excluir um produto
+
+Envie um `DELETE` para `/produtos/002`. Resposta esperada:
+
+```json
+{
+  "mensagem": "Produto excluído com sucesso!"
 }
 ```
 
