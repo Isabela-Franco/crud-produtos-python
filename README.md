@@ -1,8 +1,15 @@
 # CRUD de Produtos em Python
 
-Sistema de console para gerenciar produtos, com persistência em JSON. Cada produto tem código, nome, quantidade e valor. O projeto usa uma classe base abstrata (`AbstracCrud`) com as operações de CRUD, herdada pela classe `Produto`.
+Sistema para gerenciar produtos, com persistência em JSON. Cada produto tem código, nome, quantidade e valor. O projeto usa uma classe base abstrata (`AbstracCrud`) com as operações de CRUD, herdada pela classe `Produto`.
+
+O projeto pode ser usado de duas formas:
+
+- **Console:** menu no terminal, com listar, inserir, alterar e excluir produtos.
+- **API REST com FastAPI:** rotas para consultar e cadastrar produtos usando JSON.
 
 ## Funcionalidades
+
+### Console
 
 - Listar produtos
 - Inserir produto (não permite código duplicado)
@@ -10,16 +17,26 @@ Sistema de console para gerenciar produtos, com persistência em JSON. Cada prod
 - Excluir produto por índice
 - Dados salvos em `db/produtos.json`
 
+### API REST
+
+| Método | Rota | O que faz |
+| --- | --- | --- |
+| `GET` | `/` | Retorna a mensagem `"Minha primeira API REST!"` |
+| `GET` | `/produtos` | Lista os produtos cadastrados |
+| `POST` | `/produtos` | Cadastra um novo produto a partir de um JSON |
+
 ## Tecnologias
 
 - Python 3.10 ou superior (usa `match/case`)
 - Biblioteca padrão: `json` e `abc`
-- Sem dependências externas
+- FastAPI e Uvicorn para a API REST
+- Pydantic para validar os dados recebidos pela API
 
 ## Estrutura
 
 ```text
-index.py                 # Menu do programa (ponto de entrada)
+index.py                 # Menu do programa no console
+api.py                   # API REST com FastAPI
 classes/
   AbstracCrud.py         # Classe base com inserir, alterar, excluir e listar
   Produto.py             # Classe Produto (codigo, nome, quantidade, valor)
@@ -27,7 +44,7 @@ db/
   produtos.json          # Produtos cadastrados
 ```
 
-## Como rodar
+## Como rodar o console
 
 Na pasta do projeto:
 
@@ -35,7 +52,50 @@ Na pasta do projeto:
 python index.py
 ```
 
-## Exemplo de uso
+## Como rodar a API
+
+Instale as dependências:
+
+```bash
+pip install fastapi uvicorn
+```
+
+Na pasta do projeto, inicie o servidor:
+
+```bash
+uvicorn api:app --reload
+```
+
+Depois, acesse a documentação interativa da API no navegador:
+
+```text
+http://127.0.0.1:8000/docs
+```
+
+Nessa página, é possível testar as rotas `GET /produtos` e `POST /produtos` sem precisar de outro programa.
+
+### Exemplo de JSON para cadastrar um produto
+
+Envie este JSON no corpo da requisição `POST /produtos`:
+
+```json
+{
+  "codigo": "002",
+  "nome": "Teclado",
+  "quantidade": 15,
+  "valor": 149.9
+}
+```
+
+Resposta esperada:
+
+```json
+{
+  "mensagem": "Produto cadastrado com sucesso!"
+}
+```
+
+## Exemplo de uso no console
 
 ```text
 1 - Listar Produtos
