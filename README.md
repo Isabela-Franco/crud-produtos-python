@@ -1,59 +1,55 @@
 # Gerenciador de Produtos API
 
-Sistema para gerenciar produtos, com persistência em JSON. Cada produto tem código, nome, quantidade e valor. O projeto usa uma classe base abstrata (`AbstracCrud`) com as operações de CRUD, herdada pela classe `Produto`.
+Sistema para gerenciar produtos, com API REST em FastAPI e persistência em banco de dados SQLite. Cada produto tem código, nome, quantidade e valor.
 
-O projeto pode ser usado de duas formas:
+A API faz o CRUD completo de produtos (consultar, cadastrar, alterar e excluir) salvando os dados no SQLite, por meio da classe `ProdutoRepositorio`, que executa os comandos SQL de inserção, consulta, atualização e exclusão.
 
-- **Console:** menu no terminal, com listar, inserir, alterar e excluir produtos.
-- **API REST com FastAPI:** rotas completas de CRUD (consultar, cadastrar, alterar e excluir produtos) usando JSON.
+O repositório também mantém o menu de console da versão anterior (`index.py`, com a classe base `AbstracCrud` e o arquivo `db/produtos.json`), que ainda não foi migrado para o SQLite. A forma atual de usar o projeto é pela API.
 
 ## Funcionalidades
-
-### Console
-
-- Listar produtos
-- Inserir produto (não permite código duplicado)
-- Alterar produto por índice (quantidade e valor)
-- Excluir produto por índice
-- Dados salvos em `db/produtos.json`
 
 ### API REST
 
 | Método | Rota | O que faz |
 | --- | --- | --- |
 | `GET` | `/` | Retorna a mensagem `"Minha primeira API REST!"` |
-| `GET` | `/produtos` | Lista os produtos cadastrados |
+| `GET` | `/produtos` | Lista os produtos cadastrados no banco |
 | `POST` | `/produtos` | Cadastra um novo produto a partir de um JSON |
 | `PUT` | `/produtos/{codigo}` | Altera nome, quantidade e valor do produto com esse código |
 | `DELETE` | `/produtos/{codigo}` | Exclui o produto com esse código |
 
 Se o código informado no `PUT` ou no `DELETE` não existir, a API responde `"Produto não encontrado."`.
 
+### Banco de dados (SQLite)
+
+- O banco fica no arquivo `db/produtos.db`, criado automaticamente ao rodar o projeto (o arquivo `.db` não é versionado no Git).
+- A conexão e a criação da tabela ficam em `database/conexao.py`, com `CREATE TABLE IF NOT EXISTS`.
+- Tabela `produtos`, com as colunas `codigo` (TEXT, chave primária), `nome` (TEXT), `quantidade` (INTEGER) e `valor` (REAL).
+- As operações de banco ficam em `repositorios/ProdutoRepositorio.py`: `inserir` (INSERT), `listar_todos` (SELECT), `alterar` (UPDATE) e `excluir` (DELETE), com parâmetros nos comandos SQL.
+
 ## Tecnologias
 
-- Python 3.10 ou superior (usa `match/case`)
-- Biblioteca padrão: `json` e `abc`
+- Python 3.10 ou superior (usa `match/case` no menu de console)
+- SQLite, pelo módulo `sqlite3` da biblioteca padrão do Python
 - FastAPI e Uvicorn para a API REST
 - Pydantic para validar os dados recebidos pela API
 
 ## Estrutura
 
 ```text
-index.py                 # Menu do programa no console
 api.py                   # API REST com FastAPI
+index.py                 # Menu de console da versão anterior (JSON)
+teste_banco.py           # Script de teste das operações do repositório
 classes/
-  AbstracCrud.py         # Classe base com inserir, alterar, excluir e listar
   Produto.py             # Classe Produto (codigo, nome, quantidade, valor)
+  AbstracCrud.py         # CRUD em JSON da versão anterior
+database/
+  conexao.py             # Conexão com o SQLite e criação da tabela produtos
+repositorios/
+  ProdutoRepositorio.py  # INSERT, SELECT, UPDATE e DELETE no SQLite
 db/
-  produtos.json          # Produtos cadastrados
-```
-
-## Como rodar o console
-
-Na pasta do projeto:
-
-```bash
-python index.py
+  produtos.db            # Banco SQLite (criado ao rodar, fora do Git)
+  produtos.json          # Dados da versão anterior em JSON
 ```
 
 ## Como rodar a API
@@ -130,19 +126,10 @@ Envie um `DELETE` para `/produtos/002`. Resposta esperada:
 }
 ```
 
-## Exemplo de uso no console
+## Testando o banco
 
-```text
-1 - Listar Produtos
-2 - Inserir Produto
-3 - Alterar Produto
-4 - Excluir Produto
-0 - Sair
+O script `teste_banco.py` exercita o repositório direto no SQLite (alterar, excluir e listar). Na pasta do projeto:
 
-Digite a opção desejada: 2
-Digite o código do produto: 002
-Digite o nome do produto: Teclado
-Digite a quantidade do produto: 15
-Digite o valor do produto: 149.9
-Operação realizada com sucesso!
+```bash
+python teste_banco.py
 ```
