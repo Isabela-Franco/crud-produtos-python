@@ -3,11 +3,23 @@ from classes.Produto import Produto
 from pydantic import BaseModel
 from repositorios.ProdutoRepositorio import ProdutoRepositorio
 import sqlite3
+from database.conexao import conexao
+from fastapi import Depends, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 
 app = FastAPI()
 
-from fastapi import Depends, HTTPException
-from database.conexao import conexao
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://127.0.0.1:5500",
+        "http://localhost:5500"
+    ],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"]
+)
+
 
 repositorio = ProdutoRepositorio(conexao)
 
