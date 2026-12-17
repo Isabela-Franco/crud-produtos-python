@@ -2,7 +2,7 @@
 
 Sistema para gerenciar produtos, com API REST em FastAPI e persistência em banco de dados SQLite. Cada produto tem código, nome, quantidade e valor.
 
-A API faz o CRUD completo de produtos (consultar, cadastrar, alterar e excluir) salvando os dados no SQLite, por meio da classe `ProdutoRepositorio`, que executa os comandos SQL de inserção, consulta, atualização e exclusão. As rotas da API têm testes automatizados com pytest.
+A API faz o CRUD completo de produtos (consultar, cadastrar, alterar e excluir) salvando os dados no SQLite, por meio da classe `ProdutoRepositorio`, que executa os comandos SQL de inserção, consulta, atualização e exclusão. As rotas da API têm tratamento de erros com códigos de status HTTP adequados e testes automatizados com pytest.
 
 O repositório também mantém o menu de console da versão anterior (`index.py`, com a classe base `AbstracCrud` e o arquivo `db/produtos.json`), que ainda não foi migrado para o SQLite. A forma atual de usar o projeto é pela API.
 
@@ -18,7 +18,16 @@ O repositório também mantém o menu de console da versão anterior (`index.py`
 | `PUT` | `/produtos/{codigo}` | Altera nome, quantidade e valor do produto com esse código |
 | `DELETE` | `/produtos/{codigo}` | Exclui o produto com esse código |
 
-Se o código informado no `PUT` ou no `DELETE` não existir, a API responde `"Produto não encontrado."`.
+### Tratamento de erros e códigos de status
+
+| Situação | Status | Resposta |
+| --- | --- | --- |
+| Produto cadastrado com sucesso (`POST`) | `201` | `"Produto cadastrado com sucesso!"` |
+| Código já cadastrado (`POST`) | `409` | `"Já existe um produto com esse código."` |
+| Produto não encontrado (`PUT`/`DELETE`) | `404` | `"Produto não encontrado."` |
+| Produto alterado ou excluído com sucesso | `200` | Mensagem de sucesso |
+
+Os erros são retornados com `HTTPException` do FastAPI, no campo `detail`.
 
 ### Banco de dados (SQLite)
 
@@ -134,13 +143,16 @@ Envie um `DELETE` para `/produtos/002`. Resposta esperada:
 
 Os testes ficam em `tests/test_api.py` e usam pytest com o `TestClient` do FastAPI, que chama as rotas da API sem precisar subir o servidor. Eles rodam com um banco SQLite em memória (`database/conexao_teste.py`), trocado pelo banco real durante os testes, então não alteram os dados de `db/produtos.db`.
 
-São 5 testes, um para cada rota:
+São 8 testes, cobrindo as rotas e os casos de erro:
 
 - `GET /` responde 200 e a mensagem `"Minha primeira API REST!"`
 - `GET /produtos` responde 200
-- `POST /produtos` cadastra um produto e ele aparece na listagem
+- `POST /produtos` cadastra um produto (201) e ele aparece na listagem
+- `POST /produtos` com código duplicado responde 409
 - `PUT /produtos/{codigo}` altera nome, quantidade e valor do produto
+- `PUT /produtos/{codigo}` com código inexistente responde 404
 - `DELETE /produtos/{codigo}` exclui o produto e ele some da listagem
+- `DELETE /produtos/{codigo}` com código inexistente responde 404
 
 Para rodar, instale as dependências de teste e execute o pytest na pasta do projeto:
 
