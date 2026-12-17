@@ -35,11 +35,26 @@ def test_cadastrar_produto(cliente):
     }
 
     resposta = cliente.post("/produtos", json=dados)
-    assert resposta.status_code == 200
+    assert resposta.status_code == 201
 
     resposta_lista = cliente.get("/produtos")
     produtos = resposta_lista.json()
     assert any(p["codigo"] == "TESTE02" for p in produtos)
+
+def test_cadastrar_produto_duplicado(cliente):
+    dados = {
+        "codigo": "DUPLICADO01",
+        "nome": "Mouse",
+        "quantidade": 10,
+        "valor": 50.0
+    }
+
+    cliente.post("/produtos", json=dados)
+
+    resposta = cliente.post("/produtos", json=dados)
+
+    assert resposta.status_code == 409
+    assert resposta.json()["detail"] == "Já existe um produto com esse código."
 
 def test_alterar_produto(cliente):
     dados = {
@@ -69,6 +84,18 @@ def test_alterar_produto(cliente):
     assert produto["quantidade"] == 10
     assert produto["valor"] == 150.0
 
+def test_alterar_produto_inexistente(cliente):
+    dados = {
+        "codigo": "INEXISTENTE01",
+        "nome": "Teclado",
+        "quantidade": 10,
+        "valor": 150.0
+    }
+
+    resposta = cliente.put("/produtos/INEXISTENTE01", json=dados)
+    assert resposta.status_code == 404
+    assert resposta.json()["detail"] == "Produto não encontrado."
+
 def test_excluir_produto(cliente):
     dados = {
         "codigo": "EXCLUIR01",
@@ -85,3 +112,9 @@ def test_excluir_produto(cliente):
     resposta_lista = cliente.get("/produtos")
     produtos = resposta_lista.json()
     assert not any(p["codigo"] == "EXCLUIR01" for p in produtos)
+
+def test_excluir_produto_inexistente(cliente):
+    resposta = cliente.delete("/produtos/INEXISTENTE02")
+
+    assert resposta.status_code == 404
+    assert resposta.json()["detail"] == "Produto não encontrado."

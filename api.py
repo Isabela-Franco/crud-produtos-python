@@ -2,10 +2,11 @@ from fastapi import FastAPI
 from classes.Produto import Produto
 from pydantic import BaseModel
 from repositorios.ProdutoRepositorio import ProdutoRepositorio
+import sqlite3
 
 app = FastAPI()
 
-from fastapi import Depends
+from fastapi import Depends, HTTPException
 from database.conexao import conexao
 
 repositorio = ProdutoRepositorio(conexao)
@@ -27,7 +28,7 @@ def inicio():
 def listar_produtos(repositorio: ProdutoRepositorio = Depends(obter_repositorio)):
     return repositorio.listar_todos()
 
-@app.post("/produtos")
+@app.post("/produtos", status_code=201)
 def cadastrar_produto(
     produto: ProdutoRequest,
     repositorio: ProdutoRepositorio = Depends(obter_repositorio)
@@ -38,7 +39,14 @@ def cadastrar_produto(
         quantidade = produto.quantidade,
         valor = produto.valor
     )
-    repositorio.inserir(novo_produto)
+
+    try:
+        repositorio.inserir(novo_produto)
+    except sqlite3.IntegrityError:
+        raise HTTPException(
+            status_code = 409,
+            detail = "Já existe um produto com esse código."
+        )
     return {"mensagem": "Produto cadastrado com sucesso!"}
 
 @app.put("/produtos/{codigo}")
@@ -50,7 +58,10 @@ def alterar_produto(
     lista = repositorio.listar_todos()
     item = next((p for p in lista if p['codigo'] == codigo), None)
     if item is None:
-        return {"mensagem": "Produto não encontrado."}
+        raise HTTPException(
+            status_code = 404,
+            detail = "Produto não encontrado."
+        )
 
     novo_produto = Produto(
         codigo = item['codigo'],
@@ -67,8 +78,10 @@ def excluir_produto(
     repositorio: ProdutoRepositorio = Depends(obter_repositorio)
 ):
     resultado = repositorio.excluir(codigo)
-    print('Resultado:', resultado)
+    
     if resultado:
         return {"mensagem": "Produto excluído com sucesso!"}
-    else:
-        return {"mensagem": "Produto não encontrado."}
+    raise HTTPException(
+        status_code = 404,
+        detail = "Produto não encontrado."
+    )
