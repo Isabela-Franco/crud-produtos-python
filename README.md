@@ -2,7 +2,7 @@
 
 Sistema para gerenciar produtos, com API REST em FastAPI e persistência em banco de dados SQLite. Cada produto tem código, nome, quantidade e valor.
 
-A API faz o CRUD completo de produtos (consultar, cadastrar, alterar e excluir) salvando os dados no SQLite, por meio da classe `ProdutoRepositorio`, que executa os comandos SQL de inserção, consulta, atualização e exclusão.
+A API faz o CRUD completo de produtos (consultar, cadastrar, alterar e excluir) salvando os dados no SQLite, por meio da classe `ProdutoRepositorio`, que executa os comandos SQL de inserção, consulta, atualização e exclusão. As rotas da API têm testes automatizados com pytest.
 
 O repositório também mantém o menu de console da versão anterior (`index.py`, com a classe base `AbstracCrud` e o arquivo `db/produtos.json`), que ainda não foi migrado para o SQLite. A forma atual de usar o projeto é pela API.
 
@@ -33,6 +33,7 @@ Se o código informado no `PUT` ou no `DELETE` não existir, a API responde `"Pr
 - SQLite, pelo módulo `sqlite3` da biblioteca padrão do Python
 - FastAPI e Uvicorn para a API REST
 - Pydantic para validar os dados recebidos pela API
+- pytest e o `TestClient` do FastAPI para os testes automatizados
 
 ## Estrutura
 
@@ -45,8 +46,11 @@ classes/
   AbstracCrud.py         # CRUD em JSON da versão anterior
 database/
   conexao.py             # Conexão com o SQLite e criação da tabela produtos
+  conexao_teste.py       # Banco SQLite em memória usado nos testes
 repositorios/
   ProdutoRepositorio.py  # INSERT, SELECT, UPDATE e DELETE no SQLite
+tests/
+  test_api.py            # Testes automatizados das rotas com pytest
 db/
   produtos.db            # Banco SQLite (criado ao rodar, fora do Git)
   produtos.json          # Dados da versão anterior em JSON
@@ -124,6 +128,25 @@ Envie um `DELETE` para `/produtos/002`. Resposta esperada:
 {
   "mensagem": "Produto excluído com sucesso!"
 }
+```
+
+## Testes automatizados
+
+Os testes ficam em `tests/test_api.py` e usam pytest com o `TestClient` do FastAPI, que chama as rotas da API sem precisar subir o servidor. Eles rodam com um banco SQLite em memória (`database/conexao_teste.py`), trocado pelo banco real durante os testes, então não alteram os dados de `db/produtos.db`.
+
+São 5 testes, um para cada rota:
+
+- `GET /` responde 200 e a mensagem `"Minha primeira API REST!"`
+- `GET /produtos` responde 200
+- `POST /produtos` cadastra um produto e ele aparece na listagem
+- `PUT /produtos/{codigo}` altera nome, quantidade e valor do produto
+- `DELETE /produtos/{codigo}` exclui o produto e ele some da listagem
+
+Para rodar, instale as dependências de teste e execute o pytest na pasta do projeto:
+
+```bash
+pip install pytest httpx
+python -m pytest
 ```
 
 ## Testando o banco
