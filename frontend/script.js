@@ -75,7 +75,27 @@ formulario.addEventListener("submit", async function(event) {
         valor: Number(document.getElementById("valor").value)
     }
 
-    let resposta;
+    const resposta = await fetch(`${API_URL}/produtos`, {
+    method: "POST",
+    headers: {
+        "Content-Type": "application/json"
+    },
+    body: JSON.stringify(produto)
+});
+
+    if (!resposta.ok) {
+    const erro = await resposta.json();
+
+    console.log("Status:", resposta.status);
+    console.log("Erro:", erro);
+
+    alert(JSON.stringify(erro));
+
+    return;
+}
+    alert("Produto cadastrado com sucesso");
+    formulario.reset();
+    listarProdutos();
 
     if (modoEdicao) {
         resposta = await fetch(`${API_URL}/produtos/${produto.codigo}`, {

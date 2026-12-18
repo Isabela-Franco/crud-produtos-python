@@ -8,7 +8,7 @@ class ProdutoRepositorio:
 
         cursor.execute("""
             INSERT INTO produtos (codigo, nome, quantidade, valor)
-            VALUES (?, ?, ?, ?)
+            VALUES (%s, %s, %s, %s)
         """, (produto.codigo, produto.nome, produto.quantidade, produto.valor))
 
         self.conexao.commit()
@@ -34,8 +34,8 @@ class ProdutoRepositorio:
 
         cursor.execute("""
             UPDATE produtos
-            SET nome = ?, quantidade = ?, valor = ?
-            WHERE codigo = ?
+            SET nome = %s, quantidade = %s, valor = %s
+            WHERE codigo = %s
         """, (produto.nome, produto.quantidade, produto.valor, produto.codigo))
 
         self.conexao.commit()
@@ -44,7 +44,7 @@ class ProdutoRepositorio:
     def excluir(self, codigo):
         cursor = self.conexao.cursor()
 
-        cursor.execute("DELETE FROM produtos WHERE codigo = ?", (codigo,))
+        cursor.execute("DELETE FROM produtos WHERE codigo = %s", (codigo,))
 
         self.conexao.commit()
 

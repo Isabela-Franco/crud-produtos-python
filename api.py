@@ -2,7 +2,7 @@ from fastapi import FastAPI
 from classes.Produto import Produto
 from pydantic import BaseModel
 from repositorios.ProdutoRepositorio import ProdutoRepositorio
-import sqlite3
+import psycopg
 from database.conexao import conexao
 from fastapi import Depends, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -54,7 +54,7 @@ def cadastrar_produto(
 
     try:
         repositorio.inserir(novo_produto)
-    except sqlite3.IntegrityError:
+    except psycopg.IntegrityError:
         raise HTTPException(
             status_code = 409,
             detail = "Já existe um produto com esse código."

@@ -1,9 +1,12 @@
-import sqlite3
+import os
+import psycopg
+from dotenv import load_dotenv
 
-conexao = sqlite3.connect(
-    'db/produtos.db',
-    check_same_thread=False
-)
+load_dotenv()
+
+DATABASE_URL = os.getenv("DATABASE_URL")
+
+conexao = psycopg.connect(DATABASE_URL)
 
 cursor = conexao.cursor()
 
