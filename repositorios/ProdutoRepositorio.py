@@ -14,10 +14,9 @@ class ProdutoRepositorio:
         self.conexao.commit()
 
     def listar_todos(self):
-        cursor = self.conexao.cursor()
-
-        cursor.execute("SELECT * FROM produtos")
-        produtos = cursor.fetchall()
+        with self.conexao.cursor() as cursor:
+            cursor.execute("SELECT * FROM produtos")
+            produtos = cursor.fetchall()
 
         return [
             {

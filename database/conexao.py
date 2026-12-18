@@ -6,19 +6,29 @@ load_dotenv()
 
 DATABASE_URL = os.getenv("DATABASE_URL")
 
-conexao = psycopg.connect(DATABASE_URL)
 
-cursor = conexao.cursor()
+def obter_conexao():
+    return psycopg.connect(DATABASE_URL)
 
-cursor.execute("""
-    CREATE TABLE IF NOT EXISTS produtos (
-        codigo TEXT PRIMARY KEY,
-        nome TEXT,
-        quantidade INTEGER,
-        valor REAL
-    )
-""")
 
-conexao.commit()
+def criar_tabela():
+    conexao = obter_conexao()
 
-print("Tabela 'produtos' criada com sucesso!")
+    try:
+        with conexao.cursor() as cursor:
+            cursor.execute("""
+                CREATE TABLE IF NOT EXISTS produtos (
+                    codigo TEXT PRIMARY KEY,
+                    nome TEXT,
+                    quantidade INTEGER,
+                    valor DOUBLE PRECISION
+                )
+            """)
+
+        conexao.commit()
+
+    finally:
+        conexao.close()
+
+
+criar_tabela()

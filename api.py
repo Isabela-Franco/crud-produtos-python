@@ -1,9 +1,9 @@
 from fastapi import FastAPI
 from classes.Produto import Produto
-from pydantic import BaseModel
+from pydantic import BaseModel, Field, field_validator
 from repositorios.ProdutoRepositorio import ProdutoRepositorio
 import psycopg
-from database.conexao import conexao
+from database.conexao import obter_conexao
 from fastapi import Depends, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -21,17 +21,29 @@ app.add_middleware(
     allow_headers=["*"]
 )
 
-
-repositorio = ProdutoRepositorio(conexao)
-
 def obter_repositorio():
-    return repositorio
+    conexao = obter_conexao()
+
+    try:
+        yield ProdutoRepositorio(conexao)
+        
+    finally:
+        conexao.close()
 
 class ProdutoRequest(BaseModel):
-    codigo: str
+    codigo: str = Field(min_length=1)
     nome: str
     quantidade: int
     valor: float
+
+    @field_validator("codigo")
+    @classmethod
+    def validar_codigo(cls, valor):
+        valor = valor.strip()
+
+        if not valor:
+            raise ValueError("O código é obrigatorio.")
+        return valor
 
 @app.get("/")
 def inicio():
@@ -57,7 +69,7 @@ def cadastrar_produto(
         repositorio.inserir(novo_produto)
     except psycopg.IntegrityError:
         repositorio.conexao.rollback()
-        
+
         raise HTTPException(
             status_code = 409,
             detail = "Já existe um produto com esse código."
