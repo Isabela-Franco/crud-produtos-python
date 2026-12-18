@@ -1,4 +1,4 @@
-const API_URL = "http://127.0.0.1:8000";
+const API_URL = "https://gerenciador-de-produtos-api-hm5f.onrender.com";
 
 let modoEdicao = false;
 
