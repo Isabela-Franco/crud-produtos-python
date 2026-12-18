@@ -31,4 +31,4 @@ def criar_tabela():
         conexao.close()
 
 
-criar_tabela()
+#criar_tabela()
