@@ -30,6 +30,20 @@ def obter_repositorio():
     finally:
         conexao.close()
 
+@app.get("/teste-banco")
+def teste_banco():
+    conexao = obter_conexao()
+
+    try:
+        with conexao.cursor() as cursor:
+            cursor.execute("SELECT 1")
+            resultado = cursor.fetchone()
+
+        return {"conexao": resultado[0]}
+
+    finally:
+        conexao.close()
+
 class ProdutoRequest(BaseModel):
     codigo: str = Field(min_length=1)
     nome: str
