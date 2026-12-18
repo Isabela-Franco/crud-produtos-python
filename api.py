@@ -56,6 +56,8 @@ def cadastrar_produto(
     try:
         repositorio.inserir(novo_produto)
     except psycopg.IntegrityError:
+        repositorio.conexao.rollback()
+        
         raise HTTPException(
             status_code = 409,
             detail = "Já existe um produto com esse código."
